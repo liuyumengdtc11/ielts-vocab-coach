@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IELTS 30-Day Vocabulary Coach</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">IELTS</div>
+          <div>
+            <h1>30 天背词</h1>
+            <p id="sessionHint">系统会优先安排到期复习和记不清的词，再加入新词。</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="功能">
+          <button class="tab active" data-view="studyView">今日考察</button>
+          <button class="tab" data-view="chapterView">章节复习</button>
+          <button class="tab" data-view="planView">30 天计划</button>
+          <button class="tab" data-view="libraryView">词库</button>
+          <button class="tab" data-view="settingsView">设置</button>
+        </nav>
+
+        <section class="status-strip">
+          <div class="date-block">
+            <span id="todayDate"></span>
+            <strong id="selectedChapterLabel">全部章节</strong>
+          </div>
+          <div class="metric-card">
+            <b><span id="doneCount">0</span>/<span id="targetCount">180</span></b>
+            <span>今日完成</span>
+          </div>
+          <div class="metric-card">
+            <b id="newCount">0</b>
+            <span>新词</span>
+          </div>
+          <div class="metric-card">
+            <b id="reviewCount">0</b>
+            <span>复习</span>
+          </div>
+          <div class="metric-card">
+            <b id="weakCount">0</b>
+            <span>记不清</span>
+          </div>
+          <button class="ghost-button" id="clearChapterBtn">学习全部章节</button>
+        </section>
+      </header>
+
+      <section class="workspace">
+        <section class="view active" id="studyView">
+          <div class="study-layout">
+            <section class="study-main">
+              <header class="toolbar">
+                <div>
+                  <h2>今日考察</h2>
+                  <p>点播放听发音，先回忆释义，再显示答案。</p>
+                </div>
+                <div class="tool-actions">
+                  <button class="icon-button" id="speakBtn" title="播放当前单词">▶</button>
+                  <button class="ghost-button" id="shuffleBtn">换一批</button>
+                </div>
+              </header>
+
+              <article class="study-card" id="studyCard">
+                <div class="card-kicker">
+                  <span class="card-state" id="cardState">准备开始</span>
+                  <span class="chapter-pill" id="cardChapter">全部章节</span>
+                </div>
+                <button class="sound-button" id="cardSpeakBtn" title="播放发音">▶</button>
+                <h3 id="wordText">导入词库后开始</h3>
+                <p class="ipa" id="ipaText"></p>
+                <div class="answer-panel" id="answerPanel">
+                  <p id="meaningText">内置了少量样例词，完整背诵请导入从书中 OCR 得到的词库。</p>
+                  <p id="exampleText"></p>
+                </div>
+                <button class="primary-button" id="revealBtn">显示答案</button>
+              </article>
+
+              <div class="quiz-actions">
+                <button class="danger-button" id="forgotBtn">不记得</button>
+                <button class="warn-button" id="fuzzyBtn">记不清</button>
+                <button class="ok-button" id="knownBtn">记住了</button>
+              </div>
+            </section>
+
+            <aside class="study-side">
+              <div class="panel">
+                <h3>今日队列</h3>
+                <div class="queue-list" id="queueList"></div>
+              </div>
+              <div class="panel">
+                <h3>错词回收</h3>
+                <div class="queue-list" id="weakList"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="chapterView">
+          <header class="toolbar">
+            <div>
+              <h2>章节复习</h2>
+              <p>选择一个章节后，今日考察只会安排该章节的单词。</p>
+            </div>
+            <button class="ghost-button" id="chapterAllBtn">复习全部章节</button>
+          </header>
+          <div class="chapter-grid" id="chapterGrid"></div>
+          <section class="chapter-detail">
+            <header class="chapter-detail-head">
+              <div>
+                <h3 id="chapterDetailTitle">章节单词</h3>
+                <p id="chapterDetailMeta">选择章节后查看完整词表。</p>
+              </div>
+              <button class="primary-button" id="chapterStudyBtn">复习本章</button>
+            </header>
+            <div class="chapter-word-list" id="chapterWordList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="planView">
+          <header class="toolbar">
+            <div>
+              <h2>30 天计划</h2>
+              <p>每日总量最多 180 个，复习优先，新词目标约 120 个。</p>
+            </div>
+            <button class="ghost-button" id="rebuildPlanBtn">重新排课</button>
+          </header>
+          <div class="plan-grid" id="planGrid"></div>
+        </section>
+
+        <section class="view" id="libraryView">
+          <header class="toolbar">
+            <div>
+              <h2>词库</h2>
+              <p>支持 CSV、JSON，也支持粘贴带章节的 OCR 文本后自动尝试解析。</p>
+            </div>
+            <div class="tool-actions">
+              <button class="ghost-button" id="exportBtn">导出进度</button>
+              <label class="file-button">
+                导入文件
+                <input type="file" id="fileInput" accept=".json,.csv,.txt">
+              </label>
+            </div>
+          </header>
+
+          <div class="import-panel">
+            <textarea id="importText" placeholder="粘贴 OCR 文本，格式示例：&#10;Chapter 1 自然地理&#10;situation /ˌsɪtʃuˈeɪʃən/&#10;n. 情况；处境；形势"></textarea>
+            <div class="import-actions">
+              <button class="primary-button" id="parseImportBtn">解析并导入</button>
+              <button class="ghost-button" id="downloadTemplateBtn">下载 CSV 模板</button>
+              <button class="ghost-button" id="loadSampleBtn">恢复样例词</button>
+            </div>
+          </div>
+
+          <div class="library-stats">
+            <div><b id="totalWords">0</b><span>总词数</span></div>
+            <div><b id="learnedWords">0</b><span>已学</span></div>
+            <div><b id="dueWords">0</b><span>到期复习</span></div>
+            <div><b id="masteredWords">0</b><span>掌握</span></div>
+          </div>
+
+          <div class="word-table" id="wordTable"></div>
+        </section>
+
+        <section class="view" id="settingsView">
+          <header class="toolbar">
+            <div>
+              <h2>设置</h2>
+              <p>这些设置会保存在本机浏览器里。</p>
+            </div>
+            <button class="danger-outline" id="resetBtn">清空进度</button>
+          </header>
+
+          <div class="settings-grid">
+            <label>
+              <span>每日新词目标</span>
+              <input type="number" id="newTargetInput" min="20" max="160" step="5">
+            </label>
+            <label>
+              <span>每日总量上限</span>
+              <input type="number" id="dailyCapInput" min="80" max="180" step="5">
+            </label>
+            <label>
+              <span>计划开始日期</span>
+              <input type="date" id="startDateInput">
+            </label>
+            <label>
+              <span>发音方式</span>
+              <select id="speechModeInput">
+                <option value="browser">浏览器英文发音</option>
+              </select>
+            </label>
+            
+            <label>
+              <span>浏览器口音</span>
+              <select id="voiceLocaleInput">
+                <option value="en-US">美式英语</option>
+                <option value="en-GB">英式英语</option>
+                <option value="en-AU">澳洲英语</option>
+              </select>
+            </label>
+            <label>
+              <span>外观配色</span>
+              <select id="themeInput">
+                <option value="morandi">莫兰迪</option>
+                <option value="mono">黑白</option>
+                <option value="rose">雾粉</option>
+                <option value="ocean">雾蓝</option>
+                <option value="sage">鼠尾草</option>
+                <option value="custom">自定义</option>
+              </select>
+            </label>
+            <label>
+              <span>主色</span>
+              <input type="color" id="customAccentInput">
+            </label>
+            <label>
+              <span>背景色</span>
+              <input type="color" id="customPaperInput">
+            </label>
+            <label>
+              <span>卡片色</span>
+              <input type="color" id="customPanelInput">
+            </label>
+            <label>
+              <span>文字色</span>
+              <input type="color" id="customInkInput">
+            </label>
+          </div>
+          <div class="settings-actions">
+            <button class="primary-button" id="saveSettingsBtn">保存设置</button>
+            <span class="speech-status" id="speechStatus">发音：准备中</span>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="vocab-data.js"></script>
+    <script src="sample-words.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
